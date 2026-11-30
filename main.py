@@ -89,15 +89,14 @@ def flagcheck(_events):
     flagged_ips = []
     test_ips = getallips(_events)
     for ip in test_ips:
-        counter = 0
         failed_counter = 0
-        for eventss in _events:
-            if eventss["source_ip"] == ip and eventss["result"] == "failed":
+
+        for event in _events:
+            if event["source_ip"] == ip and event["result"] == "failed":
                 failed_counter += 1
-            counter += 1
-            if failed_counter >= 3:
-                flagged_events.append(eventss)
-                flagged_ips.append(ip)
+
+        if failed_counter > 3:
+            flagged_ips.append({"source_ip": ip, "failed_count": failed_counter})
     return flagged_events, flagged_ips
 
 
