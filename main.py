@@ -74,4 +74,35 @@ def _specific_ssh(_events, _type):
 
 
 
+def getallips(_events):
+    iplist = []
+    for event in _events:
+        if event["source_ip"] is not None :
+            iplist.append(event["source_ip"])
+    return iplist
 
+print(getallips(events))
+
+
+def flagcheck(_events):
+    flagged_events = []
+    flagged_ips = []
+    test_ips = getallips(_events)
+    for ip in test_ips:
+        counter = 0
+        failed_counter = 0
+        for eventss in _events:
+            if eventss["source_ip"] == ip and eventss["result"] == "failed":
+                failed_counter += 1
+            counter += 1
+            if failed_counter >= 3:
+                flagged_events.append(eventss)
+                flagged_ips.append(ip)
+    return flagged_events, flagged_ips
+
+
+
+flagcheck(events)
+
+            
+        
