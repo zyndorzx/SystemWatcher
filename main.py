@@ -8,26 +8,24 @@ events = []
 with journal.Reader(journal.LOCAL_ONLY) as reader:
     reader.this_boot()
     reader.add_match(_SYSTEMD_UNIT="ssh.service")
-    last_five = deque(reader, maxlen=5)
-
-
-
+    last_five = deque(reader, maxlen=50)
 for entry in last_five:
     response = format_ssh_entry(entry)
     print(response)
     events.append(json.loads(response))
-
-
 with open(runtimefilename, "w", encoding="utf-8") as file:
     json.dump(events,file,indent=2)
+
+
+
+
+
 
 
 
 print("--- test zone ---")
 
 
-
-#this will only list the stuff we need
 def _validsshlogs(_events):
     specific_events_list = []
 
@@ -39,16 +37,9 @@ def _validsshlogs(_events):
             print("specific")
             print(specific_events_list)
     return specific_events_list
-
-
-
 # test _validsshlogs() 
 #with open("specific.json", "w", encoding="utf-8") as file:
 #    json.dump(_validsshlogs(events),file,indent=2)
-
-    
-
-
 
 
 
