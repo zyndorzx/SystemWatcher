@@ -102,7 +102,7 @@ def flagcheck(_events):
 
 
 
-flagcheck(events)
+print(flagcheck(events))
 
             
         
