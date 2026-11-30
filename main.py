@@ -85,7 +85,7 @@ print(getallips(events))
 
 
 def flagcheck(_events):
-    flagged_events = []
+    
     flagged_ips = []
     test_ips = getallips(_events)
     for ip in test_ips:
@@ -97,7 +97,7 @@ def flagcheck(_events):
 
         if failed_counter > 3:
             flagged_ips.append({"source_ip": ip, "failed_count": failed_counter})
-    return flagged_events, flagged_ips
+    return flagged_ips
 
 
 
