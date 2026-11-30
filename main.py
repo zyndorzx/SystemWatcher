@@ -73,12 +73,12 @@ def _specific_ssh(_events, _type):
 #    json.dump(_specific_ssh(events,3),file,indent=2)
 
 
-
 def getallips(_events):
     iplist = []
     for event in _events:
-        if event["source_ip"] is not None :
-            iplist.append(event["source_ip"])
+        ip = event["source_ip"]
+        if ip is not None and ip not in iplist:
+            iplist.append(ip)
     return iplist
 
 print(getallips(events))
