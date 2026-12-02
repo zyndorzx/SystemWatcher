@@ -1,6 +1,7 @@
 import json
 from collections import deque
 from systemd import journal
+from ssh_formatter import format_ssh_entry
 from http.client import HTTPConnection
 runtimefilename = "runtimelogs.json"
 events = []
