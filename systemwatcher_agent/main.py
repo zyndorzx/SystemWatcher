@@ -1,8 +1,9 @@
 import json
+import time
 from collections import deque
 from systemd import journal
 from ssh_formatter import format_ssh_entry
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 runtimefilename = "runtimelogs.json"
 events = []
 
@@ -35,14 +36,22 @@ def send_events(events, ip, port):
 with journal.Reader(journal.LOCAL_ONLY) as reader:
     reader.this_boot()
     reader.add_match(_SYSTEMD_UNIT="ssh.service")
-    last_five = deque(reader, maxlen=50)
-for entry in last_five:
-    response = format_ssh_entry(entry)
-    print(response)
-    events.append(json.loads(response))
-#with open(runtimefilename, "w", encoding="utf-8") as file:
-#    json.dump(events,file,indent=2)
+    reader.seek_tail()
+    reader.get_previous()
 
 
-status = send_events(events, backend_ip, 8000)
-print(f"Sent {len(events)} SSH events. Backend returned HTTP {status}.")
+    while True:
+        for entry in reader:
+            response = format_ssh_entry(entry)
+            print(response, flush=True)
+            event = json.loads(response)
+
+            while True:
+                try:
+                    status = send_events([event], backend_ip, 8000)
+                    break
+                except (OSError, HTTPException, RuntimeError) as error:
+                    time.sleep(5)
+
+        reader.wait()
+
